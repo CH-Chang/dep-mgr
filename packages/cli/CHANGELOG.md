@@ -1,5 +1,18 @@
 # @dep-mgr/cli
 
+## 0.1.0
+
+### Minor Changes
+
+- Support pnpm v10-v12 multi-document YAML, experimental v13 lockfiles, named registries, npm lockfileVersion 3, Yarn Berry lockfiles, scoped registry routing via CLI and .npmrc, and upgrade runtime/toolchain to Node.js 26 and pnpm 12.
+
+### Patch Changes
+
+- Updated dependencies
+  - @dep-mgr/share@0.1.0
+  - @dep-mgr/downloader@0.1.0
+  - @dep-mgr/publisher@0.1.0
+
 ## 0.0.17
 
 ### Patch Changes
