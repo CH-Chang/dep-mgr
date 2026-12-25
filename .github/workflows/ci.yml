@@ -2,21 +2,26 @@ name: 'ci'
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  unit-test:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
-
-      - name: 'Install Node.js'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18.16.0
 
       - name: 'Install pnpm'
         id: pnpm-install
@@ -24,22 +29,16 @@ jobs:
         with:
           run_install: false
 
-      - name: Get pnpm store directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-
-      - uses: actions/cache@v4
-        name: Setup pnpm cache
+      - name: 'Install Node.js'
+        uses: actions/setup-node@v4
         with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          node-version: 26.15.1
+          cache: 'pnpm'
 
-      - name: 'Install dependency'
-        run: pnpm install
+      - name: 'Install dependencies'
+        run: pnpm install --frozen-lockfile
+        env:
+          HUSKY: '0'
 
       - name: 'Run build'
         run: pnpm build

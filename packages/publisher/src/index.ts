@@ -1,11 +1,16 @@
 import { type LocalPackage } from './constants'
-import { DEFAULT_PKG_DIR, DEFAULT_REGISTRY } from '@dep-mgr/share'
+import {
+  type ScopedRegistries,
+  DEFAULT_PKG_DIR,
+  resolveRegistryConfig
+} from '@dep-mgr/share'
 import { parsePkgDir } from './utils/parser'
 import { publish as innerPublish } from './utils/publisher'
 import { createWorkspace, removeWorkspace } from './utils/workspace'
 
 interface Options {
   registry?: string
+  scopedRegistries?: ScopedRegistries
   pkgDir?: string
   callbacks?: {
     pkgDirParsed?: (localPackages: LocalPackage[]) => void
@@ -17,19 +22,25 @@ interface Options {
 
 export const publish = async (options: Options): Promise<void> => {
   const callbacks = options.callbacks
-  const registry = options.registry ?? DEFAULT_REGISTRY
+  const registryConfig = resolveRegistryConfig({
+    registry: options.registry,
+    scopedRegistries: options.scopedRegistries
+  })
   const pkgDir = options.pkgDir ?? DEFAULT_PKG_DIR
 
   const localPackages = parsePkgDir(pkgDir)
   callbacks?.pkgDirParsed?.(localPackages)
 
-  const workspace = createWorkspace(registry)
+  const workspace = createWorkspace(
+    registryConfig.defaultRegistry,
+    registryConfig.scopedRegistries
+  )
 
   try {
     await innerPublish(
       workspace,
       localPackages,
-      registry,
+      registryConfig,
       callbacks?.publishPackageSkipped,
       callbacks?.publishPackageSuccess,
       callbacks?.publishPackageFail

@@ -1,5 +1,5 @@
 import { type LocalPackage } from '../constants'
-import { joinPackageUrl } from '@dep-mgr/share'
+import { joinPackageUrl, normalizeRegistryUrl } from '@dep-mgr/share'
 import { isUndefined, isNull } from 'lodash'
 import { retryAsync } from 'ts-retry'
 import { PublishError, PublishErrorCode } from '../errors/publish-error'
@@ -50,7 +50,7 @@ export const isPackageExistsPublishConfig = async (
 
     if (
       !isUndefined(packagePublishConfigRegistry) &&
-      registry !== packagePublishConfigRegistry
+      normalizeRegistryUrl(registry) !== normalizeRegistryUrl(packagePublishConfigRegistry)
     ) {
       return true
     }

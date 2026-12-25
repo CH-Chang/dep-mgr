@@ -20,7 +20,7 @@ The above two features allow you to download all the dependency packages needed 
 
 ## Environment Requirement
 
-- Node.js ^18.16.0
+- Node.js ^26.15.1
 
 ## Installation
 
@@ -38,10 +38,11 @@ npm i -g @dep-mgr/cli
   # Usage: dep-mgr-download [options]
   #
   # Options:
-  #   -r, --registry <string>  Specific download packages from which registry
-  #   -o, --outDir <string>    Specific download packages to which directory
-  #   -d, --depMgr <string>    Specific current project use which dependency manager
-  #   -h, --help               display help for command
+  #   -r, --registry <string>             Specific download packages from which registry
+  #   -s, --scope-registry <scope=url>    Specific download packages for a scope from which registry (repeatable, overrides .npmrc)
+  #   -o, --outDir <string>               Specific download packages to which directory
+  #   -d, --depMgr <string>               Specific current project use which dependency manager
+  #   -h, --help                          display help for command
   ```
 
 - publish dependency package from specified directory to specified registry
@@ -52,9 +53,10 @@ npm i -g @dep-mgr/cli
   # Usage: dep-mgr-publish [options]
   #
   # Options:
-  #   -r, --registry <string>  Specific publish packages to which registry
-  #   -o, --pkgDir <string>    Specific publish packages directory
-  #   -h, --help               display help for command
+  #   -r, --registry <string>             Specific publish packages to which registry
+  #   -s, --scope-registry <scope=url>    Specific publish packages for a scope to which registry (repeatable, overrides .npmrc)
+  #   -o, --pkgDir <string>               Specific publish packages directory
+  #   -h, --help                          display help for command
   ```
 
 ## Contribution

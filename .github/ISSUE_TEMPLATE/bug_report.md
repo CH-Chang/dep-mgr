@@ -20,4 +20,4 @@ assignees: ''
 - OS: [e.g. windows, macOS]
 - Browser: [e.g. chrome, safari]
 - Package Version: [e.g. 0.0.0]
-- Node.js Version: [e.g. 18.16.0]
+- Node.js Version: [e.g. 26.15.1]

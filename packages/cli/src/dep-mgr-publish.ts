@@ -1,14 +1,41 @@
 import commander from 'commander'
-import { isEmpty, isUndefined, size } from 'lodash'
+import { isEmpty, isError, isUndefined, size } from 'lodash'
+import {
+  type ScopedRegistries,
+  parseScopeRegistryOption
+} from '@dep-mgr/share'
 import { type LocalPackage, publish } from '@dep-mgr/publisher'
 import cliProgress from 'cli-progress'
 import chalk from 'chalk'
+
+const collectScopeRegistry = (
+  value: string,
+  previous: ScopedRegistries
+): ScopedRegistries => {
+  try {
+    const { scope, registry } = parseScopeRegistryOption(value)
+    return {
+      ...previous,
+      [scope]: registry
+    }
+  } catch (err) {
+    throw new commander.InvalidArgumentError(
+      isError(err) ? err.message : String(err)
+    )
+  }
+}
 
 async function main (): Promise<void> {
   commander.program
     .option(
       '-r, --registry <string>',
       'Specific publish packages to which registry'
+    )
+    .option(
+      '-s, --scope-registry <scope=url>',
+      'Specific publish packages for a scope to which registry (repeatable, overrides .npmrc)',
+      collectScopeRegistry,
+      {}
     )
     .option('-o, --pkgDir <string>', 'Specific publish packages directory')
 
@@ -17,6 +44,9 @@ async function main (): Promise<void> {
   const registry = commander.program.getOptionValue('registry') as
     | string
     | undefined
+  const scopedRegistries = commander.program.getOptionValue(
+    'scopeRegistry'
+  ) as ScopedRegistries
   const pkgDir = commander.program.getOptionValue('pkgDir') as
     | string
     | undefined
@@ -59,6 +89,7 @@ async function main (): Promise<void> {
 
   await publish({
     registry,
+    scopedRegistries,
     pkgDir,
     callbacks: {
       pkgDirParsed,

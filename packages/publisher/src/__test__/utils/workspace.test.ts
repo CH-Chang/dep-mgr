@@ -22,6 +22,22 @@ describe('測試工作空間', (): void => {
     const workspaceNpmRcContent = fs.readFileSync(workspaceNpmRc, { encoding: 'utf-8' })
     const workspaceNpmRcExistsRegistry = includes(workspaceNpmRcContent, 'registry=https://registry.npmjs.org')
     expect(workspaceNpmRcExistsRegistry).toBe(true)
+    removeWorkspace(workspace)
+  })
+
+  it('測試建立包含 scope registry 的工作空間', (): void => {
+    expect.assertions(2)
+
+    const workspace = createWorkspace('https://registry.npmjs.org', {
+      '@my-org': 'https://private.example.com/'
+    })
+
+    const workspaceNpmRc = path.resolve(workspace, '.npmrc')
+    const workspaceNpmRcContent = fs.readFileSync(workspaceNpmRc, { encoding: 'utf-8' })
+
+    expect(includes(workspaceNpmRcContent, 'registry=https://registry.npmjs.org')).toBe(true)
+    expect(includes(workspaceNpmRcContent, '@my-org:registry=https://private.example.com/')).toBe(true)
+    removeWorkspace(workspace)
   })
 
   it('測試移除工作空間', (): void => {

@@ -35,5 +35,10 @@
   },
   "affected": {
     "defaultBase": "main"
+  },
+  "pluginsConfig": {
+    "@nx/js": {
+      "analyzeLockfile": false
+    }
   }
 }

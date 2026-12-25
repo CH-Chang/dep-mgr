@@ -1,6 +1,10 @@
 import commander from 'commander'
-import { isEmpty, isUndefined, size } from 'lodash'
-import { type Package } from '@dep-mgr/share'
+import { isEmpty, isError, isUndefined, size } from 'lodash'
+import {
+  type Package,
+  type ScopedRegistries,
+  parseScopeRegistryOption
+} from '@dep-mgr/share'
 import { DepMgr, download } from '@dep-mgr/downloader'
 import cliProgress from 'cli-progress'
 import chalk from 'chalk'
@@ -11,11 +15,34 @@ const RawDepMgrToDepMgrMap: Record<string, DepMgr> = {
   yarn: DepMgr.Yarn
 }
 
+const collectScopeRegistry = (
+  value: string,
+  previous: ScopedRegistries
+): ScopedRegistries => {
+  try {
+    const { scope, registry } = parseScopeRegistryOption(value)
+    return {
+      ...previous,
+      [scope]: registry
+    }
+  } catch (err) {
+    throw new commander.InvalidArgumentError(
+      isError(err) ? err.message : String(err)
+    )
+  }
+}
+
 async function main (): Promise<void> {
   commander.program
     .option(
       '-r, --registry <string>',
       'Specific download packages from which registry'
+    )
+    .option(
+      '-s, --scope-registry <scope=url>',
+      'Specific download packages for a scope from which registry (repeatable, overrides .npmrc)',
+      collectScopeRegistry,
+      {}
     )
     .option(
       '-o, --outDir <string>',
@@ -31,6 +58,9 @@ async function main (): Promise<void> {
   const registry = commander.program.getOptionValue('registry') as
     | string
     | undefined
+  const scopedRegistries = commander.program.getOptionValue(
+    'scopeRegistry'
+  ) as ScopedRegistries
   const outDir = commander.program.getOptionValue('outDir') as
     | string
     | undefined
@@ -69,6 +99,7 @@ async function main (): Promise<void> {
 
   await download({
     registry,
+    scopedRegistries,
     depMgr,
     outDir,
     callbacks: {

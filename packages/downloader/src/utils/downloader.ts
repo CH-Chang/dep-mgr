@@ -1,4 +1,9 @@
-import { type Package, joinPackageUrl } from '@dep-mgr/share'
+import {
+  type Package,
+  type RegistryConfig,
+  joinPackageUrl,
+  resolvePackageRegistry
+} from '@dep-mgr/share'
 import { isNull, map } from 'lodash'
 import { requestPackage } from './requestor'
 import { joinPackagePath } from './join'
@@ -6,7 +11,7 @@ import { savePackage } from './saver'
 import pLimit from 'p-limit'
 
 const downloadPackage = async (
-  registry: string,
+  registryConfig: RegistryConfig,
   aPackage: Package,
   outDir: string,
   successCallback?: (aPackage: Package) => void,
@@ -14,6 +19,7 @@ const downloadPackage = async (
 ): Promise<void> => {
   const { organization, name, version } = aPackage
 
+  const registry = resolvePackageRegistry(registryConfig, organization)
   const url = joinPackageUrl(registry, organization, name, version)
   const packageBuffer = await requestPackage(url)
   if (isNull(packageBuffer)) {
@@ -29,7 +35,7 @@ const downloadPackage = async (
 
 export const download = async (
   packages: Package[],
-  registry: string,
+  registryConfig: RegistryConfig,
   outDir: string,
   successCallback?: (aPackage: Package) => void,
   failCallback?: (aPackage: Package) => void
@@ -38,7 +44,7 @@ export const download = async (
   const tasks = map(packages, async (aPackage) => {
     await limit(async () => {
       await downloadPackage(
-        registry,
+        registryConfig,
         aPackage,
         outDir,
         successCallback,
